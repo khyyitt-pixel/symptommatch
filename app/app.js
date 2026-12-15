@@ -4,6 +4,7 @@
   "use strict";
   const E = window.SymptomMatchEngine;
   const I = window.SymptomMatchI18N;
+  const T = window.SymptomMatchText;
   const GROUP_ORDER = ["General", "Head and nerves", "Throat and mouth", "Nose and sinuses", "Eyes",
     "Chest and breathing", "Heart", "Stomach and gut", "Skin", "Muscles and joints", "Mood and sleep", "Other"];
   const COMMON = ["E_91", "E_201", "E_97", "E_181", "E_89", "E_148", "E_51", "E_220", "E_66", "E_82", "E_144", "E_53"];
@@ -54,6 +55,7 @@
     renderSymptoms();
     renderRedFlags();
     updateCount();
+    refreshText();
     if (state.view === "results" && state.lastResult) renderResults(state.lastResult);
     if (!$("#sheet").hidden) renderAbout();
   }
@@ -128,16 +130,12 @@
     GROUP_ORDER.filter((g) => byGroup.has(g)).forEach((group) => {
       wrap.appendChild(groupSection(groupOf(group), byGroup.get(group), false));
     });
-    filterSymptoms($("#searchInput") ? $("#searchInput").value : "");
+    refreshText();
   }
 
   function toggleSymptom(code, btn) {
-    const on = !state.selected.has(code);
-    if (on) state.selected.add(code); else state.selected.delete(code);
     // the same symptom can appear in the "common" shortcut list and in its body-area group
-    document.querySelectorAll('#symptomGroups .chip[data-code="' + code + '"]')
-      .forEach((c) => c.setAttribute("aria-pressed", String(on)));
-    updateCount();
+    setSymptom(code, !state.selected.has(code));
   }
 
   function updateCount() {
@@ -150,8 +148,9 @@
     btn.disabled = n === 0 || !state.gate;
   }
 
-  function filterSymptoms(q) {
+  function filterSymptoms(q, codes) {
     const needle = (q || "").trim().toLowerCase();
+    const only = codes && codes.length ? new Set(codes) : null;
     let anyVisible = false;
     if (needle) {
       document.querySelectorAll("#symptomGroups .group").forEach((g) => {
@@ -163,7 +162,7 @@
     document.querySelectorAll("#symptomGroups .group").forEach((group) => {
       let visible = 0;
       group.querySelectorAll(".chip").forEach((chip) => {
-        const hit = !needle || chip.dataset.label.indexOf(needle) >= 0;
+        const hit = only ? only.has(chip.dataset.code) : (!needle || chip.dataset.label.indexOf(needle) >= 0);
         chip.style.display = hit ? "" : "none";
         if (hit) visible++;
       });
@@ -171,6 +170,82 @@
       if (visible) anyVisible = true;
     });
     $("#noResults").hidden = anyVisible;
+  }
+
+  /* ---------------- free text ----------------
+     The lexicon only ever suggests. A suggestion becomes a selected symptom when
+     the person taps it, through the same path as a chip; scoring, the warning
+     gate and the abstain rules never see the typed text. */
+  function setSymptom(code, on) {
+    if (on) state.selected.add(code); else state.selected.delete(code);
+    document.querySelectorAll('#symptomGroups .chip[data-code="' + code + '"]')
+      .forEach((c) => c.setAttribute("aria-pressed", String(on)));
+    updateCount();
+  }
+
+  function suggestionRow(sug) {
+    const sym = state.model.symptoms.find((s) => s.code === sug.code);
+    const name = sym ? labelOf(sym) : sug.code;
+    const on = state.selected.has(sug.code);
+    const btn = el("button", "sug");
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(on));
+    const main = el("span", "sug-main");
+    main.appendChild(el("span", "sug-label", name));
+    if (sug.terms && sug.terms.length) {
+      main.appendChild(el("span", "sug-terms", t("freetext.terms", { terms: sug.terms.join(" · ") })));
+    }
+    btn.appendChild(main);
+    btn.appendChild(el("span", "sug-mark", on ? "✓" : "+"));
+    btn.setAttribute("aria-label", name + " — " + t(on ? "freetext.added" : "freetext.add"));
+    btn.addEventListener("click", () => {
+      setSymptom(sug.code, !state.selected.has(sug.code));
+      refreshText();
+    });
+    return btn;
+  }
+
+  /* Reads the search box, fills the suggestion panel and narrows the chip list.
+     Returns the codes the text pointed at, or null. */
+  function refreshText() {
+    const input = $("#searchInput");
+    const panel = $("#textPanel");
+    if (!input || !panel || !T) return null;
+    const raw = input.value.trim();
+    panel.innerHTML = "";
+    if (!raw) {
+      panel.hidden = true;
+      filterSymptoms("");
+      return null;
+    }
+    const res = T.suggest(raw);
+    const codes = res.suggestions.map((s) => s.code);
+    if (res.suggestions.length) {
+      panel.appendChild(el("p", "text-panel-head", t(res.kind === "match" ? "freetext.head" : "freetext.nearTitle")));
+      res.suggestions.forEach((sug) => panel.appendChild(suggestionRow(sug)));
+      if (res.kind === "match") {
+        const missing = res.suggestions.filter((sug) => !state.selected.has(sug.code));
+        if (missing.length > 1) {
+          const all = el("button", "sug-all", t("freetext.addAll", { n: num(missing.length) }));
+          all.type = "button";
+          all.addEventListener("click", () => {
+            missing.forEach((sug) => setSymptom(sug.code, true));
+            refreshText();
+          });
+          panel.appendChild(all);
+        }
+      }
+      if (T.mentionsWarning(raw)) panel.appendChild(el("p", "text-panel-warn", t("freetext.safety")));
+      panel.appendChild(el("p", "text-panel-note", t("freetext.note")));
+      panel.hidden = false;
+      filterSymptoms("", codes);
+      return codes;
+    }
+    // Nothing recognised: say so and leave the full list in view instead of a dead end.
+    panel.appendChild(el("p", "text-panel-head", t("freetext.noneTitle")));
+    panel.hidden = false;
+    filterSymptoms("");
+    return null;
   }
 
   /* ---------------- red flags + gate ---------------- */
@@ -380,7 +455,7 @@
 
   /* ---------------- events ---------------- */
   function wireEvents() {
-    $("#searchInput").addEventListener("input", (e) => filterSymptoms(e.target.value));
+    $("#searchInput").addEventListener("input", () => refreshText());
     $("#ageInput").addEventListener("input", (e) => { state.age = Number(e.target.value); });
     document.querySelectorAll(".segmented button").forEach((b) => {
       b.addEventListener("click", () => {
@@ -422,7 +497,7 @@
     });
     updateCount();
     document.getElementById("searchInput").value = "";
-    filterSymptoms("");
+    refreshText();
   }
 
   boot();
