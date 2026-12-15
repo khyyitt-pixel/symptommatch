@@ -1,32 +1,36 @@
-/* Parity test: the browser engine must reproduce the Python model's scores exactly. */
+/* Parity test: the browser engine must reproduce the Python reference posteriors exactly. */
 const fs = require("fs");
 const path = require("path");
 require(path.join(__dirname, "..", "app", "engine.js"));
 const E = globalThis.SymptomMatchEngine;
 
-const model = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "app", "model.json"), "utf8"));
+const data = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "app", "data", "bodhi.json"), "utf8"));
 const fixtures = JSON.parse(fs.readFileSync(path.join(__dirname, "parity.json"), "utf8"));
+const prep = E.prepare(data);
 
-let worst = 0, failures = 0;
+let worst = 0;
+let failures = 0;
 fixtures.cases.forEach((c, i) => {
-  const res = E.scoreCase(model, c.symptoms, c.age, c.sex);
-  const byKey = Object.fromEntries(res.map((r) => [r.key, r.score]));
-  fixtures.conditions.forEach((cond, j) => {
-    const got = byKey[cond];
-    const exp = c.expected_scores[j];
-    const diff = Math.abs(got - exp);
+  const post = E.posterior(prep, c.selected, c.age, c.sex);
+  c.top.forEach(([ci, expected]) => {
+    const got = post[ci];
+    const diff = Math.abs(got - expected);
     worst = Math.max(worst, diff);
-    if (diff > 1e-6) { failures++; console.log("MISMATCH case", i, cond, got, exp); }
+    if (diff > 1e-9) {
+      failures++;
+      if (failures < 6) console.log("MISMATCH case", i, "condition", data.conditions[ci].n, got, expected);
+    }
   });
+  // the posterior must still be a distribution over every condition
+  const total = post.reduce((a, b) => a + b, 0);
+  if (Math.abs(total - 1) > 1e-9) { failures++; console.log("posterior does not sum to 1 in case", i, total); }
 });
 
-// ranking agreement
-let rankOk = 0;
-fixtures.cases.forEach((c) => {
-  const res = E.scoreCase(model, c.symptoms, c.age, c.sex);
-  if (res[0].key === c.true_condition) rankOk++;
-});
+if (data.conditions.length !== fixtures.conditions) {
+  failures++;
+  console.log("fixture/condition count mismatch", fixtures.conditions, data.conditions.length);
+}
 
-console.log("cases:", fixtures.cases.length, "max abs diff:", worst.toExponential(2), "failures:", failures,
-  "top1 on fixtures:", rankOk + "/" + fixtures.cases.length);
-process.exit(failures === 0 ? 0 : 1);
+console.log("parity: " + fixtures.cases.length + " cases, worst difference " + worst.toExponential(2));
+if (failures) { console.log("FAIL " + failures); process.exit(1); }
+console.log("ok");

@@ -418,3 +418,40 @@ main{max-width:640px; margin:0 auto; padding:0 16px 36px}
   background:rgba(251,191,36,.10); border:1px solid rgba(251,191,36,.26);
   padding:7px 9px; border-radius:10px;
 }
+
+/* ---------- triage badges (BODHI-S levels) ---------- */
+.triage {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.triage-opd_managed { background: rgba(76, 175, 145, .14); color: #6fd3b0; border-color: rgba(76, 175, 145, .3); }
+.triage-worrisome { background: rgba(240, 180, 80, .14); color: #f0c072; border-color: rgba(240, 180, 80, .32); }
+.triage-emergency { background: rgba(232, 93, 93, .16); color: #ff8f8f; border-color: rgba(232, 93, 93, .38); }
+[dir="rtl"] .triage { font-size: 12px; }
+.top-badge { margin: 6px 0 10px; }
+.result-desc { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.result-spec { color: var(--muted, #93a1b8); font-size: 12.5px; }
+.triage-note {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  background: rgba(232, 93, 93, .1);
+  border: 1px solid rgba(232, 93, 93, .3);
+  color: #ffb3b3;
+}
+.credits {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  color: var(--muted, #7d8aa0);
+  text-align: center;
+}
+.credits a { color: inherit; text-decoration: underline; }

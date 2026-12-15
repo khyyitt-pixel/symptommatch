@@ -1,0 +1,455 @@
+{
+ "Fever": [
+  "fever",
+  "high temperature",
+  "running a temperature",
+  "burning up",
+  "temperature"
+ ],
+ "Cough": [
+  "cough",
+  "coughing",
+  "dry cough",
+  "coughing a lot",
+  "hacking cough"
+ ],
+ "Breathlessness": [
+  "short of breath",
+  "cant breathe",
+  "hard to breathe",
+  "breathless",
+  "out of breath",
+  "winded"
+ ],
+ "Chest pain": [
+  "chest pain",
+  "pain in my chest",
+  "chest hurts",
+  "tight chest"
+ ],
+ "Palpitations": [
+  "palpitations",
+  "heart racing",
+  "racing heart",
+  "heart pounding",
+  "fast heartbeat"
+ ],
+ "Headache": [
+  "headache",
+  "head hurts",
+  "pain in my head",
+  "my head is pounding"
+ ],
+ "Dizziness": [
+  "dizzy",
+  "dizziness",
+  "light headed",
+  "spinning",
+  "feel faint"
+ ],
+ "Abdominal pain": [
+  "stomach ache",
+  "belly pain",
+  "tummy ache",
+  "stomach pain",
+  "abdominal pain",
+  "cramps in my belly",
+  "my stomach hurts"
+ ],
+ "Abdominal bloating": [
+  "bloated",
+  "bloating",
+  "swollen belly",
+  "gassy belly"
+ ],
+ "Nausea": [
+  "nausea",
+  "nauseous",
+  "feel sick",
+  "queasy",
+  "want to throw up"
+ ],
+ "Vomit": [
+  "vomiting",
+  "throwing up",
+  "i vomited",
+  "being sick",
+  "puking"
+ ],
+ "Diarrhea": [
+  "diarrhea",
+  "loose stools",
+  "the runs",
+  "watery stool",
+  "frequent stools"
+ ],
+ "Constipation": [
+  "constipated",
+  "constipation",
+  "cant poop",
+  "hard stools"
+ ],
+ "Heartburn": [
+  "heartburn",
+  "acid reflux",
+  "burning in my chest",
+  "acid taste"
+ ],
+ "Throat pain": [
+  "sore throat",
+  "throat hurts",
+  "painful throat",
+  "scratchy throat"
+ ],
+ "Nasal congestion": [
+  "blocked nose",
+  "stuffy nose",
+  "cant breathe through my nose",
+  "congestion"
+ ],
+ "Catarrhal nasal discharge": [
+  "runny nose",
+  "nose running",
+  "snot",
+  "mucus from my nose"
+ ],
+ "Sneezing": [
+  "sneezing",
+  "i keep sneezing"
+ ],
+ "Ear pain": [
+  "ear ache",
+  "ear pain",
+  "my ear hurts"
+ ],
+ "Decreased hearing": [
+  "cant hear well",
+  "hearing loss",
+  "muffled hearing"
+ ],
+ "Tinnitus": [
+  "ringing in my ears",
+  "tinnitus",
+  "buzzing in my ear"
+ ],
+ "Eye discharge": [
+  "eye discharge",
+  "crusty eye",
+  "pus in my eye"
+ ],
+ "Red eye": [
+  "red eye",
+  "bloodshot eye",
+  "my eye is red"
+ ],
+ "Blurring of visual image": [
+  "blurred vision",
+  "blurry eyes",
+  "cant see clearly"
+ ],
+ "Itching of eye": [
+  "itchy eyes",
+  "my eyes itch"
+ ],
+ "Dysuria": [
+  "burning when i pee",
+  "pain when i pee",
+  "burning urine",
+  "hurts to pee",
+  "stinging when i urinate"
+ ],
+ "Increased frequency of urination": [
+  "peeing a lot",
+  "frequent urination",
+  "always need the toilet",
+  "urinating often"
+ ],
+ "Blood in urine": [
+  "blood in urine",
+  "blood in my pee",
+  "red urine"
+ ],
+ "Urinary hesitancy": [
+  "hard to start peeing",
+  "weak stream",
+  "trouble urinating"
+ ],
+ "Low back pain": [
+  "lower back pain",
+  "back ache",
+  "my back hurts",
+  "pain in my lower back",
+  "sore back"
+ ],
+ "Back pain": [
+  "back pain",
+  "back ache",
+  "my back hurts"
+ ],
+ "Neck pain": [
+  "neck pain",
+  "my neck hurts"
+ ],
+ "Joint pain": [
+  "joint pain",
+  "my joints hurt",
+  "aching joints",
+  "pain in my joints"
+ ],
+ "Knee pain": [
+  "knee pain",
+  "my knee hurts",
+  "sore knee"
+ ],
+ "Shoulder pain": [
+  "shoulder pain",
+  "my shoulder hurts"
+ ],
+ "Hip pain": [
+  "hip pain",
+  "my hip hurts"
+ ],
+ "Ankle pain": [
+  "ankle pain",
+  "my ankle hurts"
+ ],
+ "Foot pain": [
+  "foot pain",
+  "my foot hurts"
+ ],
+ "Muscle pain": [
+  "muscle pain",
+  "muscle ache",
+  "body aches",
+  "my muscles hurt"
+ ],
+ "Muscle weakness": [
+  "muscle weakness",
+  "weak muscles",
+  "i feel weak",
+  "no strength"
+ ],
+ "Numbness": [
+  "numb",
+  "numbness"
+ ],
+ "Paresthesia": [
+  "tingling",
+  "pins and needles",
+  "numbness and tingling"
+ ],
+ "Tremor": [
+  "shaking",
+  "tremor",
+  "my hands shake"
+ ],
+ "Fatigue": [
+  "tired",
+  "fatigue",
+  "exhausted",
+  "no energy",
+  "worn out",
+  "always tired"
+ ],
+ "Malaise": [
+  "feeling unwell",
+  "generally unwell",
+  "run down",
+  "off colour"
+ ],
+ "Chill": [
+  "chills",
+  "shivering",
+  "cold and shaking",
+  "rigors"
+ ],
+ "Excessive sweating": [
+  "sweating a lot",
+  "sweating",
+  "clammy",
+  "profuse sweating"
+ ],
+ "Night sweats": [
+  "night sweats",
+  "sweating at night"
+ ],
+ "Weight decreased": [
+  "losing weight",
+  "weight loss",
+  "i have lost weight"
+ ],
+ "Weight increased": [
+  "gaining weight",
+  "weight gain"
+ ],
+ "Loss of appetite": [
+  "no appetite",
+  "not hungry",
+  "cant eat",
+  "loss of appetite"
+ ],
+ "Disturbance in sleep behavior": [
+  "cant sleep",
+  "cannot sleep",
+  "insomnia",
+  "trouble sleeping",
+  "waking up at night"
+ ],
+ "Daytime somnolence": [
+  "sleepy during the day",
+  "always sleepy",
+  "drowsy"
+ ],
+ "Anxiety": [
+  "anxious",
+  "anxiety",
+  "worried",
+  "panic"
+ ],
+ "Panic attack": [
+  "panic attack",
+  "panic",
+  "sudden fear"
+ ],
+ "Depressed mood": [
+  "depressed",
+  "depression",
+  "low mood",
+  "feeling down",
+  "sad all the time"
+ ],
+ "Skin rash": [
+  "rash",
+  "skin rash",
+  "red spots",
+  "hives",
+  "breaking out in spots"
+ ],
+ "Itching": [
+  "itchy",
+  "itching",
+  "itch",
+  "scratching all the time"
+ ],
+ "Pimples": [
+  "pimples",
+  "acne",
+  "spots on my face",
+  "zits"
+ ],
+ "Dry skin": [
+  "dry skin",
+  "flaky skin"
+ ],
+ "Loss of scalp hair": [
+  "hair loss",
+  "losing my hair",
+  "thinning hair"
+ ],
+ "Vaginal discharge": [
+  "vaginal discharge",
+  "discharge down there"
+ ],
+ "Dysmenorrhea": [
+  "period pain",
+  "painful periods",
+  "cramps during my period"
+ ],
+ "Menorrhagia": [
+  "heavy periods",
+  "very heavy bleeding"
+ ],
+ "Irregular periods": [
+  "irregular periods",
+  "my periods are irregular"
+ ],
+ "Breast lump": [
+  "lump in my breast",
+  "breast lump"
+ ],
+ "Pain in testicle": [
+  "testicle pain",
+  "my testicle hurts",
+  "pain in my balls"
+ ],
+ "Seizure": [
+  "seizure",
+  "fit",
+  "convulsion"
+ ],
+ "Loss of consciousness": [
+  "fainted",
+  "passed out",
+  "blacked out",
+  "lost consciousness"
+ ],
+ "Paralysis": [
+  "paralysis",
+  "cant move my arm",
+  "cant move my leg",
+  "weakness on one side"
+ ],
+ "Dysarthria": [
+  "slurred speech",
+  "cant speak clearly"
+ ],
+ "Difficulty swallowing": [
+  "trouble swallowing",
+  "hard to swallow",
+  "cant swallow"
+ ],
+ "Hoarse": [
+  "hoarse",
+  "lost my voice",
+  "croaky voice"
+ ],
+ "Mouth ulcer": [
+  "mouth ulcer",
+  "canker sore",
+  "sore in my mouth"
+ ],
+ "Toothache": [
+  "toothache",
+  "my tooth hurts",
+  "tooth pain"
+ ],
+ "Bleeding gums": [
+  "bleeding gums",
+  "gums bleed"
+ ],
+ "Jaundice": [
+  "yellow skin",
+  "yellow eyes",
+  "jaundice"
+ ],
+ "Pallor": [
+  "pale",
+  "looking pale",
+  "paleness"
+ ],
+ "Lymphadenopathy": [
+  "swollen glands",
+  "lumps in my neck",
+  "swollen lymph nodes"
+ ],
+ "Edema": [
+  "swollen",
+  "swelling",
+  "water retention",
+  "puffy"
+ ],
+ "Black tarry stool": [
+  "black stool",
+  "black poop",
+  "tarry stool"
+ ],
+ "Blood in stool": [
+  "blood in stool",
+  "blood when i poop",
+  "bloody stool"
+ ],
+ "Stiff neck": [
+  "stiff neck",
+  "cant turn my head"
+ ]
+}

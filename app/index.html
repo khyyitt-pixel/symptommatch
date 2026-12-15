@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SymptomMatch — educational demo</title>
-<meta name="description" content="An educational prototype that ranks possible conditions from selected symptoms. Not a diagnosis.">
+<meta name="description" content="An educational, offline prototype that ranks possible conditions from selected symptoms using the BODHI-S knowledge graph. Not a diagnosis.">
 <meta name="theme-color" content="#0A0F1C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -23,7 +23,7 @@
     <span class="pill" data-i18n="app.pill">educational demo</span>
   </div>
   <div class="topbar-actions">
-    <button id="langBtn" class="ghost-btn lang-btn" type="button" aria-label="Change language">العربية</button>
+    <button id="langBtn" class="ghost-btn lang-btn" type="button" aria-label="Change language">English</button>
     <button id="installBtn" class="ghost-btn" type="button" aria-label="Install this app" data-i18n="install.button">Install</button>
   </div>
 </header>
@@ -32,8 +32,8 @@
 
   <section class="view" data-view="form">
     <section class="card">
-      <div class="card-head"><h2><span class="step">1</span> <span data-i18n="step1.title">The fictional case</span></h2></div>
-      <p class="hint" data-i18n="step1.hint">Make up a case. Do not enter your own health details.</p>
+      <div class="card-head"><h2><span class="step">1</span> <span data-i18n="step1.title">Your example</span></h2></div>
+      <p class="hint" data-i18n="step1.hint">Make one up. Do not enter your own health details.</p>
       <div class="field-row">
         <label class="field">
           <span data-i18n="step1.age">Age (years)</span>
@@ -51,12 +51,12 @@
 
     <section class="card">
       <div class="card-head">
-        <h2><span class="step">2</span> <span data-i18n="step2.title">Symptoms in this case</span></h2>
+        <h2><span class="step">2</span> <span data-i18n="step2.title">Symptoms in the example</span></h2>
         <span id="countBadge" class="badge">0 selected</span>
       </div>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="step2.search" placeholder="Search symptoms (e.g. cough, fever)">
+        <input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="step2.search" placeholder="Search symptoms">
       </div>
       <div class="examples">
         <span class="examples-label" data-i18n="step2.examples">Try a fictional example:</span>
@@ -71,23 +71,25 @@
 
     <section class="card emergency-card">
       <div class="card-head">
-        <h2><span class="step">3</span> <span data-i18n="step3.title">Emergency signs in this case</span></h2>
+        <h2><span class="step">3</span> <span data-i18n="step3.title">Warning signs in the example</span></h2>
       </div>
-      <p class="hint" data-i18n="step3.hint">A real person with any of these needs urgent care. This demo will not rank a case that has one.</p>
+      <p class="hint" data-i18n="step3.hint">A real person with any of these needs urgent care.</p>
       <div id="redFlagList" class="redflag-list"></div>
+      <p id="triageNote" class="triage-note" hidden></p>
       <button type="button" class="gate" id="gateBtn" role="checkbox" aria-checked="false">
         <span class="box"></span>
-        <span data-i18n="step3.gate">I checked: this fictional case has none of these warning signs.</span>
+        <span data-i18n="step3.gate">I checked: this example has none of these warning signs.</span>
       </button>
     </section>
 
     <div class="cta-bar">
       <button id="matchBtn" class="primary" type="button" disabled data-i18n="cta.pick">Pick at least one symptom</button>
-      <p class="cta-note" data-i18n="cta.note">Scores are model match scores from synthetic training data. They are not the chance anyone has a condition.</p>
+      <p class="cta-note" data-i18n="cta.note">Scores are match scores, not the chance anyone has a condition.</p>
     </div>
 
     <footer class="foot">
       <button type="button" class="link-btn" id="aboutBtn" data-i18n="footer.about">About this demo, the data and the limits</button>
+      <p class="credits">BODHI-S knowledge graph © Eka Care, CC-BY-NC-4.0 · <a href="https://huggingface.co/datasets/ekacare/BODHI-S" target="_blank" rel="noopener">dataset</a></p>
     </footer>
   </section>
 
@@ -104,6 +106,7 @@
         </div>
       </div>
       <p class="top-desc" id="topDesc"></p>
+      <div id="topBadge" class="top-badge"></div>
       <div class="bar top-bar"><i id="topBarFill"></i></div>
       <div id="topWhy"></div>
       <p class="top-note" data-i18n="results.topNote"></p>
@@ -124,8 +127,8 @@
     <button class="back-btn" type="button" data-back data-i18n="back">← Back</button>
     <div class="card danger-card">
       <div class="danger-icon" aria-hidden="true">!</div>
-      <h1 class="view-title" data-i18n="emergency.title">This case has a warning sign</h1>
-      <p class="lede" data-i18n="emergency.lede">You marked something that can be a medical emergency.</p>
+      <h1 class="view-title" data-i18n="emergency.title">This example has a warning sign</h1>
+      <p class="lede" id="emergencyLede"></p>
       <ul class="danger-list">
         <li data-i18n="emergency.li1"></li>
         <li data-i18n="emergency.li2"></li>
@@ -133,7 +136,7 @@
       </ul>
       <p class="hint" data-i18n="emergency.hint"></p>
     </div>
-    <button class="primary wide" type="button" data-back data-i18n="results.back">Change my answers</button>
+    <button class="primary wide" type="button" data-back data-i18n="emergency.back">Change my answers</button>
   </section>
 
   <section class="view" data-view="abstain" hidden>

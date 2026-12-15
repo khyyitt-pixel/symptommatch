@@ -1,8 +1,9 @@
 /* SymptomMatch service worker: offline app shell, no user data cached. */
-const CACHE = "symptommatch-v6";
+const CACHE = "symptommatch-bodhi-v1";
 const ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js", "./engine.js", "./i18n.js", "./lexicon.js",
-  "./model.json", "./manifest.webmanifest",
+  "./data/bodhi.json", "./data/labels.ar.json", "./data/lexicon.json", "./data/metrics.json",
+  "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"
 ];
 
