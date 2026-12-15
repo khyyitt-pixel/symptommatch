@@ -31,15 +31,6 @@
 <main id="main">
 
   <section class="view" data-view="form">
-    <div class="hero">
-      <h1 data-i18n="hero.title">Test a fictional case.</h1>
-      <p class="lede" data-i18n="hero.lede">Build a made-up patient — age, sex, symptoms — and see how the model ranks the 14 conditions it was trained on.</p>
-      <div class="safety-chip">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6l7-3z"/></svg>
-        <span data-i18n="hero.chip">Educational demo · not a diagnosis</span>
-      </div>
-    </div>
-
     <section class="card">
       <div class="card-head"><h2><span class="step">1</span> <span data-i18n="step1.title">The fictional case</span></h2></div>
       <p class="hint" data-i18n="step1.hint">Make up a case. Do not enter your own health details.</p>
@@ -73,6 +64,7 @@
         <button type="button" class="example-btn" data-example="chest" data-i18n="step2.example.chest">Chest infection</button>
         <button type="button" class="example-btn" data-example="reflux" data-i18n="step2.example.reflux">Reflux</button>
       </div>
+      <div id="textPanel" class="text-panel" hidden></div>
       <div id="symptomGroups" class="symptom-groups"></div>
       <p id="noResults" class="empty" hidden data-i18n="step2.empty">No symptom matches that search.</p>
     </section>
@@ -164,6 +156,7 @@
 </div>
 
 <script src="i18n.js"></script>
+<script src="lexicon.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
 </body>
