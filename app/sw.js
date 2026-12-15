@@ -1,7 +1,7 @@
 /* SymptomMatch service worker: offline app shell, no user data cached. */
-const CACHE = "symptommatch-v4";
+const CACHE = "symptommatch-v6";
 const ASSETS = [
-  "./", "./index.html", "./styles.css", "./app.js", "./engine.js", "./i18n.js",
+  "./", "./index.html", "./styles.css", "./app.js", "./engine.js", "./i18n.js", "./lexicon.js",
   "./model.json", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"
 ];
