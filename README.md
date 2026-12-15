@@ -18,8 +18,9 @@ A portfolio project for a junior AI/ML role that shows the parts that actually m
 1. You enter age and sex, and tick symptoms from a searchable list of 96 yes/no questions.
 2. A multinomial logistic regression, trained in Python and exported as JSON, scores 14 common conditions **in the browser**. Nothing is sent anywhere.
 3. The screen leads with the model's **closest match** for the example and its **match score out of 100** (how closely the pattern fits that condition in the training data, not the chance anyone has it), then the other possibilities, then what the numbers mean.
-4. It abstains in three cases: fewer than 2 symptoms, best score under 30/100, or the top two within 5 points of each other.
-5. Emergency warning signs short-circuit everything: no ranking, urgent-care guidance instead.
+4. You can also **type symptoms in your own words** ("bad back pain and fever", "وجع في الضهر وحرارة", "ضهري بيوجعني وترجيع"). A small offline lexicon maps everyday English and Egyptian/MSA Arabic phrasings onto the model's own 96 symptom codes and offers what it recognised as a suggestion you tap; nothing is added on its own, and the typed text never reaches the scoring, the warning gate or the abstain rule. When nothing is recognised it shows the closest symptoms instead of a dead end.
+5. It abstains in three cases: fewer than 2 symptoms, best score under 30/100, or the top two within 5 points of each other.
+6. Emergency warning signs short-circuit everything: no ranking, urgent-care guidance instead.
 
 ## Quick start (local)
 
