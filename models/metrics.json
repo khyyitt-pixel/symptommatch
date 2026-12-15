@@ -1,0 +1,18 @@
+{
+ "evaluated_on": "DDXPlus English v2 official test split, restricted to the 14 conditions in this prototype",
+ "test_rows": 56325,
+ "top1_accuracy": 0.9182,
+ "top3_accuracy": 0.9969,
+ "macro_f1": 0.9152,
+ "log_loss": 0.1742,
+ "abstain_rule": {
+  "min_symptoms": 2,
+  "top_score_below": 0.3,
+  "top_minus_second_below": 0.05
+ },
+ "abstain_rate": 0.0343,
+ "coverage": 0.9657,
+ "accuracy_on_covered": 0.9327,
+ "accuracy_on_abstained": 0.5075,
+ "mean_symptoms_per_patient": 4.84
+}

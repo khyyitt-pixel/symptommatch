@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SymptomMatch — educational demo</title>
+<meta name="description" content="An educational prototype that ranks possible conditions from selected symptoms. Not a diagnosis.">
+<meta name="theme-color" content="#0A0F1C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SymptomMatch">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" width="28" height="28">
+    <span class="brand-name">SymptomMatch</span>
+    <span class="pill" data-i18n="app.pill">educational demo</span>
+  </div>
+  <div class="topbar-actions">
+    <button id="langBtn" class="ghost-btn lang-btn" type="button" aria-label="Change language">العربية</button>
+    <button id="installBtn" class="ghost-btn" type="button" aria-label="Install this app" data-i18n="install.button">Install</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="view" data-view="form">
+    <div class="hero">
+      <h1 data-i18n="hero.title">Test a fictional case.</h1>
+      <p class="lede" data-i18n="hero.lede">Build a made-up patient — age, sex, symptoms — and see how the model ranks the 14 conditions it was trained on.</p>
+      <div class="safety-chip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6l7-3z"/></svg>
+        <span data-i18n="hero.chip">Educational demo · not a diagnosis</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2><span class="step">1</span> <span data-i18n="step1.title">The fictional case</span></h2></div>
+      <p class="hint" data-i18n="step1.hint">Make up a case. Do not enter your own health details.</p>
+      <div class="field-row">
+        <label class="field">
+          <span data-i18n="step1.age">Age (years)</span>
+          <input id="ageInput" type="number" inputmode="numeric" min="1" max="110" value="30" step="1">
+        </label>
+        <div class="field">
+          <span data-i18n="step1.sex">Sex</span>
+          <div class="segmented" role="group" aria-label="Sex">
+            <button type="button" data-sex="F" aria-pressed="true" data-i18n="step1.female">Female</button>
+            <button type="button" data-sex="M" aria-pressed="false" data-i18n="step1.male">Male</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2><span class="step">2</span> <span data-i18n="step2.title">Symptoms in this case</span></h2>
+        <span id="countBadge" class="badge">0 selected</span>
+      </div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="step2.search" placeholder="Search symptoms (e.g. cough, fever)">
+      </div>
+      <div class="examples">
+        <span class="examples-label" data-i18n="step2.examples">Try a fictional example:</span>
+        <button type="button" class="example-btn" data-example="cold" data-i18n="step2.example.cold">Cold</button>
+        <button type="button" class="example-btn" data-example="chest" data-i18n="step2.example.chest">Chest infection</button>
+        <button type="button" class="example-btn" data-example="reflux" data-i18n="step2.example.reflux">Reflux</button>
+      </div>
+      <div id="symptomGroups" class="symptom-groups"></div>
+      <p id="noResults" class="empty" hidden data-i18n="step2.empty">No symptom matches that search.</p>
+    </section>
+
+    <section class="card emergency-card">
+      <div class="card-head">
+        <h2><span class="step">3</span> <span data-i18n="step3.title">Emergency signs in this case</span></h2>
+      </div>
+      <p class="hint" data-i18n="step3.hint">A real person with any of these needs urgent care. This demo will not rank a case that has one.</p>
+      <div id="redFlagList" class="redflag-list"></div>
+      <button type="button" class="gate" id="gateBtn" role="checkbox" aria-checked="false">
+        <span class="box"></span>
+        <span data-i18n="step3.gate">I checked: this fictional case has none of these warning signs.</span>
+      </button>
+    </section>
+
+    <div class="cta-bar">
+      <button id="matchBtn" class="primary" type="button" disabled data-i18n="cta.pick">Pick at least one symptom</button>
+      <p class="cta-note" data-i18n="cta.note">Scores are model match scores from synthetic training data. They are not the chance anyone has a condition.</p>
+    </div>
+
+    <footer class="foot">
+      <button type="button" class="link-btn" id="aboutBtn" data-i18n="footer.about">About this demo, the data and the limits</button>
+    </footer>
+  </section>
+
+  <section class="view" data-view="results" hidden>
+    <button class="back-btn" type="button" data-back data-i18n="back">← Back</button>
+
+    <div class="top-match">
+      <p class="top-kicker" id="topKicker"></p>
+      <div class="top-line">
+        <h1 class="top-name" id="topName"></h1>
+        <div class="top-score">
+          <span class="top-score-num"><b id="topScore"></b><i class="unit">/100</i></span>
+          <span class="top-score-label" data-i18n="results.topScoreLabel">match score</span>
+        </div>
+      </div>
+      <p class="top-desc" id="topDesc"></p>
+      <div class="bar top-bar"><i id="topBarFill"></i></div>
+      <div id="topWhy"></div>
+      <p class="top-note" data-i18n="results.topNote"></p>
+    </div>
+
+    <h2 class="other-title" id="otherTitle" data-i18n="results.otherTitle">Other possibilities</h2>
+    <ol id="resultsList" class="results"></ol>
+
+    <div class="card limits">
+      <h3 data-i18n="results.whatTitle">What this means</h3>
+      <p id="resultsExplain"></p>
+      <p class="strong-line" data-i18n="results.strong">This is not a diagnosis.</p>
+    </div>
+    <button class="primary wide" type="button" data-back data-i18n="results.back">Change my answers</button>
+  </section>
+
+  <section class="view" data-view="emergency" hidden>
+    <button class="back-btn" type="button" data-back data-i18n="back">← Back</button>
+    <div class="card danger-card">
+      <div class="danger-icon" aria-hidden="true">!</div>
+      <h1 class="view-title" data-i18n="emergency.title">This case has a warning sign</h1>
+      <p class="lede" data-i18n="emergency.lede">You marked something that can be a medical emergency.</p>
+      <ul class="danger-list">
+        <li data-i18n="emergency.li1"></li>
+        <li data-i18n="emergency.li2"></li>
+        <li data-i18n="emergency.li3"></li>
+      </ul>
+      <p class="hint" data-i18n="emergency.hint"></p>
+    </div>
+    <button class="primary wide" type="button" data-back data-i18n="results.back">Change my answers</button>
+  </section>
+
+  <section class="view" data-view="abstain" hidden>
+    <button class="back-btn" type="button" data-back data-i18n="back">← Back</button>
+    <div class="card">
+      <h1 class="view-title" data-i18n="abstain.title">Not enough to go on</h1>
+      <p class="lede" id="abstainReason"></p>
+      <p data-i18n="abstain.body"></p>
+    </div>
+    <button class="primary wide" type="button" data-back data-i18n="results.back">Change my answers</button>
+  </section>
+</main>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="sheet-close" type="button" id="sheetClose" aria-label="Close">×</button>
+    <h2 id="sheetTitle">About this demo</h2>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script src="i18n.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

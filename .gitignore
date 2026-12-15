@@ -1,0 +1,5 @@
+data/raw/
+data/prepared.pkl
+__pycache__/
+*.pyc
+.DS_Store

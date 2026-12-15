@@ -1,0 +1,19 @@
+{
+  "name": "SymptomMatch — educational demo",
+  "short_name": "SymptomMatch",
+  "description": "Ranks possible conditions from selected symptoms. An educational prototype, not a diagnosis.",
+  "id": "/symptommatch/",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080D18",
+  "theme_color": "#080D18",
+  "lang": "en",
+  "categories": ["education", "medical"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
