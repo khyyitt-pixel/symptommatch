@@ -43,7 +43,7 @@ check("i keep throwing up", ["Vomit"]);
 
 /* the interface must never print the phrase lists */
 const appSrc = fs.readFileSync(path.join(__dirname, "..", "app", "app.js"), "utf8");
-if (/lexicon\.json|colloquial/.test(appSrc) && /sug-terms|terms\.join/.test(appSrc)) fails.push("app.js prints the phrase lists");
+if (/\.phrases|terms\.join/.test(appSrc)) fails.push("app.js prints the phrase lists");
 if (/state\.selected\.add/.test(appSrc) && /refreshText/.test(appSrc) && /setSymptom\(/.test(appSrc) === false) fails.push("text path bypasses setSymptom");
 
 /* nonsense returns no suggestion rather than a wrong one */

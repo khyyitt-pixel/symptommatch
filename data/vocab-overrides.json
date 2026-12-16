@@ -1,0 +1,77 @@
+[
+  {
+    "hpo_id": "HP:0002094",
+    "symptom": "Breathlessness",
+    "why": "Dyspnea is breathlessness (HPO lists 'Shortness of breath' as an exact layperson synonym)."
+  },
+  {
+    "hpo_id": "HP:0001959",
+    "symptom": "Excessive thirst",
+    "why": "Polydipsia is excessive thirst."
+  },
+  {
+    "hpo_id": "HP:0002249",
+    "symptom": "Black tarry stool",
+    "why": "Melena is black tarry stool."
+  },
+  {
+    "hpo_id": "HP:0002329",
+    "symptom": "Drowsy",
+    "why": "Drowsiness is the state of being drowsy."
+  },
+  {
+    "hpo_id": "HP:5200271",
+    "symptom": "Feeling hopelessness",
+    "why": "Same finding, noun form."
+  },
+  {
+    "hpo_id": "HP:0000713",
+    "symptom": "Feeling agitated",
+    "why": "Agitation is the state of feeling agitated."
+  },
+  {
+    "hpo_id": "HP:0000365",
+    "symptom": "Decreased hearing",
+    "why": "Hearing impairment is decreased hearing."
+  },
+  {
+    "hpo_id": "HP:0000622",
+    "symptom": "Blurring of visual image",
+    "why": "Blurred vision is a blurred visual image."
+  },
+  {
+    "hpo_id": "HP:0002373",
+    "symptom": "Febrile convulsion",
+    "why": "Febrile seizure and febrile convulsion are the same event."
+  },
+  {
+    "hpo_id": "HP:6000064",
+    "symptom": "Burping",
+    "why": "Eructation is burping."
+  },
+  {
+    "hpo_id": "HP:0032408",
+    "symptom": "Breast lump",
+    "why": "A breast mass is a breast lump."
+  },
+  {
+    "hpo_id": "HP:6000500",
+    "symptom": "Cold extremities",
+    "why": "Extremities cold to touch are cold extremities."
+  },
+  {
+    "hpo_id": "HP:0031417",
+    "symptom": "Catarrhal nasal discharge",
+    "why": "Rhinorrhea is a runny nose, which is what the model scores as catarrhal nasal discharge."
+  },
+  {
+    "hpo_id": "HP:0001596",
+    "symptom": "Loss of scalp hair",
+    "why": "Alopecia is hair loss; the model's scored symptom for it is loss of scalp hair."
+  },
+  {
+    "hpo_id": "HP:0002293",
+    "symptom": "Loss of scalp hair",
+    "why": "Alopecia of scalp is the same finding as loss of scalp hair."
+  }
+]

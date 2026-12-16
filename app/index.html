@@ -65,6 +65,7 @@
         <button type="button" class="example-btn" data-example="reflux" data-i18n="step2.example.reflux">Reflux</button>
       </div>
       <div id="textPanel" class="text-panel" hidden></div>
+      <div id="unmappedBox" class="unmapped-box" hidden></div>
       <div id="symptomGroups" class="symptom-groups"></div>
       <p id="noResults" class="empty" hidden data-i18n="step2.empty">No symptom matches that search.</p>
     </section>
@@ -89,7 +90,7 @@
 
     <footer class="foot">
       <button type="button" class="link-btn" id="aboutBtn" data-i18n="footer.about">About this demo, the data and the limits</button>
-      <p class="credits">BODHI-S knowledge graph © Eka Care, CC-BY-NC-4.0 · <a href="https://huggingface.co/datasets/ekacare/BODHI-S" target="_blank" rel="noopener">dataset</a></p>
+      <p class="credits">BODHI-S knowledge graph © Eka Care, CC-BY-NC-4.0 · <a href="https://huggingface.co/datasets/ekacare/BODHI-S" target="_blank" rel="noopener">dataset</a> · <span id="hpoCredit">Human Phenotype Ontology</span></p>
     </footer>
   </section>
 
@@ -119,6 +120,7 @@
       <h3 data-i18n="results.whatTitle">What this means</h3>
       <p id="resultsExplain"></p>
       <p class="strong-line" data-i18n="results.strong">This is not a diagnosis.</p>
+      <p class="unmapped-note" id="resultsUnmapped" hidden></p>
     </div>
     <button class="primary wide" type="button" data-back data-i18n="results.back">Change my answers</button>
   </section>
@@ -145,6 +147,7 @@
       <h1 class="view-title" data-i18n="abstain.title">Not enough to go on</h1>
       <p class="lede" id="abstainReason"></p>
       <p data-i18n="abstain.body"></p>
+      <p class="unmapped-note" id="abstainUnmapped" hidden></p>
     </div>
     <button class="primary wide" type="button" data-back data-i18n="results.back">Change my answers</button>
   </section>
@@ -160,6 +163,7 @@
 
 <script src="i18n.js"></script>
 <script src="lexicon.js"></script>
+<script src="vocab.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
 </body>

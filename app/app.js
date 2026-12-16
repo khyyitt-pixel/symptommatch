@@ -6,6 +6,7 @@
   const E = window.SymptomMatchEngine;
   const I = window.SymptomMatchI18N;
   const T = window.SymptomMatchText;
+  const VB = window.SymptomMatchVocab;
 
   const EXAMPLES = {
     cold: ["Fever", "Cough", "Throat pain", "Catarrhal nasal discharge"],
@@ -16,13 +17,15 @@
   const state = {
     data: null, labels: null, metrics: null, prep: null,
     lang: I.defaultLang, selected: new Set(), redFlags: new Set(),
-    age: 30, sex: "F", view: "form", gate: false, lastResult: null
+    age: 30, sex: "F", view: "form", gate: false, lastResult: null,
+    unmapped: new Map(), vocabMeta: null
   };
 
   const $ = (sel) => document.querySelector(sel);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const t = (key, vars) => I.t(state.lang, key, vars);
   const num = (v) => String(v);
+  const listSep = () => (state.lang === "ar" ? "، " : ", ");
 
   function symptomName(si) {
     const sym = state.data.symptoms[si];
@@ -59,6 +62,7 @@
     renderRedFlags();
     updateCount();
     refreshText();
+    renderUnmapped();
     if (state.view === "results" && state.lastResult) renderResults(state.lastResult);
     if (state.view === "abstain" && state.lastResult) renderAbstain(state.lastResult);
     if (state.view === "emergency" && state.lastResult) renderEmergency(state.lastResult);
@@ -74,15 +78,17 @@
   /* ---------------- boot ---------------- */
   async function boot() {
     try {
-      const [data, labels, lex, metrics] = await Promise.all([
+      const [data, labels, lex, metrics, vocabMeta] = await Promise.all([
         fetch("data/bodhi.json", { cache: "no-cache" }).then((r) => r.json()),
         fetch("data/labels.ar.json", { cache: "no-cache" }).then((r) => r.json()),
         fetch("data/lexicon.json", { cache: "no-cache" }).then((r) => r.json()),
-        fetch("data/metrics.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => null)
+        fetch("data/metrics.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => null),
+        fetch("data/vocab-meta.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => null)
       ]);
       state.data = data;
       state.labels = labels;
       state.metrics = metrics;
+      state.vocabMeta = vocabMeta;
       state.prep = E.prepare(data);
       T.build(data, labels, lex);
       state.byName = {};
@@ -94,7 +100,17 @@
     applyLanguage();
     wireEvents();
     registerServiceWorker();
+    creditVocabulary();
     window.__smReady = true;
+  }
+
+  /* The vocabulary's credit and release version belong on screen even before the big
+     file is loaded: the HPO licence asks for the release date wherever it is shown. */
+  function creditVocabulary() {
+    const node = $("#hpoCredit");
+    const meta = state.vocabMeta;
+    if (!node || !meta || !meta.hpo_version) return;
+    node.textContent = "Human Phenotype Ontology " + meta.hpo_version;
   }
 
   /* ---------------- symptoms ---------------- */
@@ -240,6 +256,7 @@
     if (!raw) {
       panel.hidden = true;
       filterSymptoms("");
+      renderUnmapped();
       return null;
     }
     const res = T.suggest(raw);
@@ -260,15 +277,121 @@
         }
       }
       if (T.mentionsWarning(raw)) panel.appendChild(el("p", "text-panel-warn", t("freetext.safety")));
-      panel.appendChild(el("p", "text-panel-note", t("freetext.note")));
-      panel.hidden = false;
-      filterSymptoms("", indices);
-      return indices;
     }
-    panel.appendChild(el("p", "text-panel-head", t("freetext.noneTitle")));
+
+    /* The large vocabulary answers a second question: is this a symptom at all, and can
+       the model use it? A term the model cannot use is shown, marked, and never scored. */
+    const terms = vocabMatches(raw, indices);
+    if (terms.length) {
+      panel.appendChild(el("p", "text-panel-head", t("vocab.head")));
+      terms.forEach((term) => panel.appendChild(vocabRow(term)));
+      const meta = VB.meta();
+      panel.appendChild(el("p", "text-panel-note", t("vocab.note", {
+        version: meta.hpo_version || "", n: num(meta.model_terms || state.data.symptoms.length)
+      })));
+    } else if (!VB.loaded()) {
+      ensureVocab();
+      panel.appendChild(el("p", "text-panel-note", t("vocab.loading")));
+    }
+
+    if (!res.suggestions.length && !terms.length) {
+      panel.appendChild(el("p", "text-panel-head", t("freetext.noneTitle")));
+    }
+    panel.appendChild(el("p", "text-panel-note", t("freetext.note")));
     panel.hidden = false;
-    filterSymptoms("");
-    return null;
+    filterSymptoms("", indices);
+    renderUnmapped();
+    return indices;
+  }
+
+  /* ---------------- the large vocabulary ---------------- */
+  let vocabPromise = null;
+
+  function ensureVocab() {
+    if (!VB || vocabPromise || VB.loaded()) return vocabPromise;
+    vocabPromise = fetch("data/vocab.json", { cache: "no-cache" })
+      .then((r) => r.json())
+      .then((data) => {
+        VB.buildFromData(data);
+        if (state.view === "form") refreshText();
+        if (!$("#sheet").hidden) renderAbout();
+      })
+      .catch(() => { vocabPromise = null; });
+    return vocabPromise;
+  }
+
+  function vocabMatches(raw, exclude) {
+    if (!VB || !VB.loaded()) return [];
+    const skip = new Set(exclude || []);
+    return VB.search(raw, 6, state.lang).filter((term) => !(term.si >= 0 && skip.has(term.si)));
+  }
+
+  function vocabRow(term) {
+    const lbl = VB.label(term, state.lang);
+    const mapped = term.si >= 0;
+    const on = mapped ? state.selected.has(term.si) : state.unmapped.has(term.i);
+    const btn = el("button", "sug");
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(on));
+    const main = el("span", "sug-main");
+    main.appendChild(el("span", "sug-label", lbl.text));
+    if (mapped) main.appendChild(el("span", "sug-terms", t("vocab.mapsTo", { name: symptomName(term.si) })));
+    else main.appendChild(el("span", "sug-tag", t("vocab.unscoredTag")));
+    if (lbl.englishOnly) main.appendChild(el("span", "sug-terms", t("vocab.englishOnly")));
+    btn.appendChild(main);
+    btn.appendChild(el("span", "sug-mark", on ? "✓" : "+"));
+    btn.addEventListener("click", () => {
+      if (mapped) setSymptom(term.si, !state.selected.has(term.si));
+      else toggleUnmapped(term);
+      refreshText();
+      updateCount();
+    });
+    return btn;
+  }
+
+  function toggleUnmapped(term) {
+    if (state.unmapped.has(term.i)) state.unmapped.delete(term.i);
+    else state.unmapped.set(term.i, term);
+    renderUnmapped();
+  }
+
+  /* Symptoms the person picked that the model has no scored symptom for. They are kept
+     apart from the scored list on purpose: they must never look like they counted. */
+  function renderUnmapped() {
+    const box = $("#unmappedBox");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!state.unmapped.size) { box.hidden = true; return; }
+    box.appendChild(el("p", "unmapped-title", t("unmapped.title", { n: num(state.unmapped.size) })));
+    box.appendChild(el("p", "unmapped-body", t("unmapped.body")));
+    const chips = el("div", "unmapped-chips");
+    state.unmapped.forEach((term) => {
+      const lbl = VB.label(term, state.lang);
+      const chip = el("button", "chip chip-off");
+      chip.type = "button";
+      chip.appendChild(el("span", null, lbl.text));
+      chip.appendChild(el("span", "chip-x", "×"));
+      chip.setAttribute("aria-label", t("unmapped.remove", { name: lbl.text }));
+      chip.addEventListener("click", () => {
+        state.unmapped.delete(term.i);
+        renderUnmapped();
+        refreshText();
+        updateCount();
+      });
+      chips.appendChild(chip);
+    });
+    box.appendChild(chips);
+    box.hidden = false;
+  }
+
+  function unmappedLine(target) {
+    const node = $(target);
+    if (!node) return;
+    if (!state.unmapped.size) { node.hidden = true; node.textContent = ""; return; }
+    const names = Array.from(state.unmapped.values()).map((term) => VB.label(term, state.lang).text);
+    node.textContent = t(names.length === 1 ? "results.unmapped_one" : "results.unmapped",
+      { n: num(names.length), list: names.join(listSep()) });
+    node.hidden = false;
   }
 
   /* ---------------- red flags + gate ---------------- */
@@ -396,6 +519,7 @@
       top1: m ? num(Math.round(m.top1 * 1000) / 10) : "—",
       top3: m ? num(Math.round(m.top3 * 1000) / 10) : "—"
     });
+    unmappedLine("#resultsUnmapped");
   }
 
   function renderAbstain(result) {
@@ -412,6 +536,7 @@
       });
     }
     $("#abstainReason").textContent = text;
+    unmappedLine("#abstainUnmapped");
   }
 
   function renderEmergency(result) {
@@ -455,6 +580,16 @@
     add("<h3>" + t("about.cannotTitle") + "</h3><ul><li>" + t("about.c1") + "</li><li>" + t("about.c2") +
       "</li><li>" + t("about.c3") + "</li><li>" + t("about.c4") + "</li></ul>");
     add("<h3>" + t("about.langTitle") + "</h3><p>" + t("about.lang") + "</p><p><em>" + t("about.langNote") + "</em></p>");
+    const vmeta = VB && VB.loaded() ? VB.meta() : state.vocabMeta;
+    if (vmeta && vmeta.terms) {
+      add("<h3>" + t("about.vocabTitle") + "</h3><p>" + t("about.vocab", {
+        terms: num(vmeta.terms), model: num(vmeta.model_terms || meta.symptoms),
+        version: vmeta.hpo_version || "", arabic: num(vmeta.arabic_terms || 0),
+        mapped: num(vmeta.mapped || 0), unscored: num(vmeta.unscored || 0)
+      }) + "</p><p><em>" + t("about.vocabLicence", { version: vmeta.hpo_version || "" }) + "</em></p>");
+    } else {
+      add("<h3>" + t("about.vocabTitle") + "</h3><p>" + t("about.vocabLazy") + "</p>");
+    }
     add("<h3>" + t("about.creditsTitle") + "</h3><p>" + t("about.credits", { licence: meta.licence }) + "</p>");
     add("<h3>" + t("about.privacyTitle") + "</h3><p>" + t("about.privacy") + "</p>");
   }
@@ -522,7 +657,7 @@
 
   /* ---------------- events ---------------- */
   function wireEvents() {
-    $("#searchInput").addEventListener("input", () => refreshText());
+    $("#searchInput").addEventListener("input", () => { ensureVocab(); refreshText(); });
     $("#ageInput").addEventListener("input", (e) => { state.age = Number(e.target.value); });
     document.querySelectorAll(".segmented button").forEach((b) => {
       b.addEventListener("click", () => {
@@ -549,6 +684,8 @@
 
   function applyExample(key) {
     state.selected.clear();
+    state.unmapped.clear();
+    renderUnmapped();
     (EXAMPLES[key] || []).forEach((name) => {
       const si = state.byName[name];
       if (si != null) state.selected.add(si);
