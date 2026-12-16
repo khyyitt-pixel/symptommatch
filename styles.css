@@ -419,6 +419,31 @@ main{max-width:640px; margin:0 auto; padding:0 16px 36px}
   padding:7px 9px; border-radius:10px;
 }
 
+/* ---------- large vocabulary: mapped vs not used by the model ---------- */
+.sug-tag{
+  align-self:flex-start; font-size:11px; font-weight:650; line-height:1.3;
+  color:#FCD34D; background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.3);
+  padding:1px 7px; border-radius:999px;
+}
+.unmapped-box{
+  margin:0 0 14px; padding:11px 12px 10px; border-radius:var(--radius-sm);
+  background:rgba(251,191,36,.06); border:1px solid rgba(251,191,36,.26);
+}
+.unmapped-box[hidden]{display:none}
+.unmapped-title{margin:0 0 4px; font-size:12.5px; font-weight:650; color:#FCD34D; line-height:1.4}
+.unmapped-body{margin:0 0 8px; font-size:11.5px; line-height:1.5; color:var(--muted-2)}
+.unmapped-chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip-off{
+  border-color:rgba(251,191,36,.34); background:rgba(251,191,36,.08); color:#FDE68A;
+}
+.chip-x{font-size:14px; line-height:1; opacity:.75}
+.unmapped-note{
+  margin:10px 0 0; font-size:12px; line-height:1.55; color:#FDE68A;
+  background:rgba(251,191,36,.09); border:1px solid rgba(251,191,36,.24);
+  padding:8px 10px; border-radius:10px;
+}
+.unmapped-note[hidden]{display:none}
+
 /* ---------- triage badges (BODHI-S levels) ---------- */
 .triage {
   display: inline-block;

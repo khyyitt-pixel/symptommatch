@@ -140,13 +140,19 @@
   const MATCH_MIN = 0.75;
   const NEAR_MIN = 0.4;
   const MAX_SUGGESTIONS = 5;
+  /* A second symptom is only worth showing when it is nearly as strong as the first.
+     Without this, a phrase like "my period is irregular" came back with "irregular
+     periods" and a stray "vertigo" that had matched one word weakly. */
+  const RUNNER_UP = 0.93;
 
   /* kind: "match" (a phrase was understood), "near" (closest symptoms), "none". */
   function suggest(text, limit) {
     if (!INDEX) return { kind: "none", suggestions: [] };
     const ranked = rank(text, MAX_SUGGESTIONS);
     if (!ranked.length) return { kind: "none", suggestions: [] };
-    const strong = ranked.filter(function (r) { return r.score >= MATCH_MIN; });
+    const all = ranked.filter(function (r) { return r.score >= MATCH_MIN; });
+    const best = ranked[0].score;
+    const strong = all.filter(function (r) { return r.score >= best * RUNNER_UP; });
     const list = strong.length ? strong : ranked.filter(function (r) { return r.score >= NEAR_MIN; });
     if (!list.length) return { kind: "none", suggestions: [] };
     return {
